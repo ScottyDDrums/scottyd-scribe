@@ -1,0 +1,9 @@
+Scotty D Scribe 2.0 — experimental upstream merge
+
+Based on the supplied GrooveScribe gh-pages snapshot and Scotty-D-Scribe-fixed archive, using the supplied master snapshot as the three-way comparison base (not verified Git ancestry). Original GPL notices retained.
+
+Run: open Terminal in this folder, then python3 -m http.server 8000 --bind 127.0.0.1 and open http://localhost:8000 in Brave.
+
+New official odd-tuplet engine and templates integrated. Extended odd-tuplet notation and subdivision note memory to include custom cymbal and left-foot lanes. Raised URL measure limit to 16 to match templates. Standard soundfont files copied unchanged from the custom version. Added custom lanes to upstream instrument and menu tables.
+
+Checks passed: JavaScript module syntax (excluding unchanged vendor abc2svg); 16-bar URL parsing, ABC generation, MIDI generation and custom lane URL round-trip for divisions 16, 20, 28. Browser end-to-end checks blocked by environment browser navigation policy. Interactive editing, audible playback, rendered notation, embedding and full upstream test suite not verified. Test before replacing your working version. Existing snapshots may require updates.

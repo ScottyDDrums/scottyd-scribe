@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, it, expect, beforeEach } from 'vitest';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -337,17 +338,16 @@ describe('GrooveUtils MIDI player HTML & base locations', () => {
       expect(html).toContain('swingOutput' + gu.grooveUtilsUniqueIndex);
     });
 
-    it('omits the expand/metronome/logo controls when expandable is false', () => {
+    it('omits the metronome/logo controls when expandable is false', () => {
       const html = gu.HTMLForMidiPlayer(false);
       expect(html).not.toContain('midiMetronomeMenu');
-      expect(html).not.toContain('midiExpandImage');
       expect(html).not.toContain('midiGSLogo');
     });
 
-    it('includes the expand/metronome/logo controls when expandable is true', () => {
+    it('includes the metronome/logo controls (and no expand button) when expandable is true', () => {
       const html = gu.HTMLForMidiPlayer(true);
       expect(html).toContain('midiMetronomeMenu' + gu.grooveUtilsUniqueIndex);
-      expect(html).toContain('midiExpandImage' + gu.grooveUtilsUniqueIndex);
+      expect(html).not.toContain('midiExpandImage');
       expect(html).toContain('midiGSLogo' + gu.grooveUtilsUniqueIndex);
     });
   });
@@ -356,16 +356,14 @@ describe('GrooveUtils MIDI player HTML & base locations', () => {
     // groove_utils.js self-locates via import.meta.url (the module-safe
     // replacement for document.currentScript.src) and goes up two directories
     // from js/groove_utils.js to the app root. Under the test loader that URL is
-    // a file:// path ending in the repo directory.
+    // a file:// URL of the repo directory, whatever the checkout folder is called: check that it is the
+    // folder holding the app, not its name.
     it('getGrooveUtilsBaseLocation derives the app root from the module URL', () => {
       const base = gu.getGrooveUtilsBaseLocation();
-      expect(base.endsWith('/')).toBe(true);
-      // Assert the derivation, not the checkout's directory name: the base must
-      // be the parent of the js/ directory the module actually lives in. (This
-      // previously hardcoded "GrooveScribe/", so it failed for any clone whose
-      // folder was named anything else -- e.g. this fork's.)
       expect(base.startsWith('file://')).toBe(true);
-      expect(fs.existsSync(fileURLToPath(base + 'js/groove_utils.js'))).toBe(true);
+      expect(base.endsWith('/')).toBe(true);
+      expect(existsSync(new URL('js/groove_utils.js', base))).toBe(true);
+      expect(existsSync(new URL('index.html', base))).toBe(true);
       // No longer the dead hardcoded Google Drive fallback.
       expect(base).not.toContain('googledrive.com');
     });

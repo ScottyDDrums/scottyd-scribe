@@ -182,23 +182,21 @@ describe('showHideToms', () => {
     expect(gw.grooveDataFromClickableUI().showToms).toBe(false);
   });
 
-  // This used to be pinned as a bug: showHideToms drove the button's class from
-  // the return value of showHideCSS_ClassVisibility, which has no `return`
-  // statement and so always yielded undefined -- the "ClickToHide" class was
-  // never added. Switching the tom rows to showHideCSS_ClassDisplay (so they
-  // collapse rather than merely turn invisible) fixed it in passing, because
-  // that helper does return its new state.
-  it('tracks the toms state on the showHideTomsButton class list', () => {
+  // showHideCSS_ClassVisibility used to have no `return`, so the button's "ClickToHide" class was
+  // never set. It now reports whether the elements are visible, which the menu relies on to label
+  // the item "Show toms" / "Hide toms".
+  it('adds "ClickToHide" to showHideTomsButton while toms are shown, and removes it when hidden', () => {
     const btn = document.getElementById('showHideTomsButton');
     expect(btn.className).not.toContain('ClickToHide');
 
     gw.showHideToms(true, true, true); // force show
-    expect(gw.grooveDataFromClickableUI().showToms).toBe(true);
     expect(btn.className).toContain('ClickToHide');
 
-    gw.showHideToms(true, false, true); // force hide
-    expect(gw.grooveDataFromClickableUI().showToms).toBe(false);
+    gw.showHideToms(false, false, true); // toggle -> hidden
     expect(btn.className).not.toContain('ClickToHide');
+
+    gw.showHideToms(false, false, true); // toggle -> shown
+    expect(btn.className).toContain('ClickToHide');
   });
 });
 

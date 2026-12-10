@@ -1,0 +1,34 @@
+/* Classic presentation: retain the upstream editor geometry and all note-state colours. */
+:root {
+ --ml-bg: #393939; --ml-outside: #393939; --ml-card: #393939;
+ --ml-card-inner: #303030; --ml-control: #484848; --ml-control-hover: #555;
+ --ml-border: #242424; --ml-border-strong: #777; --ml-text: #f2f2f2;
+ --ml-text-muted: #ccc; --ml-text-dim: #aaa; --ml-accent-glow: transparent;
+ --ml-go-glow: transparent; --ml-shadow: rgba(0,0,0,.25);
+}
+#GrooveWriter, #midiPlayer .playerControl, #divisionSidebar button, .bottomAction {font-family: Lato, Calibri, Arial, sans-serif;}
+#TopNav {background: #243640; gap: 10px; padding-inline: 10px;}
+#logoIconUpperLeft {border-radius: 2px; width: 34px; height: 34px;}
+#metronomeContainer .metronomeButton, .drumKitButton {border-radius: 2px; padding: 7px 9px; font-size: 13px; box-shadow:none;}
+#drumKitContainer {margin-left: 10px; gap: 4px;}
+#hamburgerButton {border-radius: 3px; width: 36px; height: 36px;}
+#divisionSidebar {width: 90px; padding: 6px; background:#393939;}
+#divisionSidebar button, #divisionSidebar #sideTimeSig {flex-direction:column; justify-content:center; gap:2px; padding: 4px; border-radius: 2px; text-align:center; box-shadow:none;}
+#divisionSidebar .sideDivision {height: 48px; font-size:12px;}
+#divisionSidebar .sideFraction {font-size:16px; margin:0; width:auto;}
+#divisionSidebar .sideLabel {font-size:11px; line-height:1.1;}
+@media screen and (min-width:901px) and (min-height:501px) {
+ body:has(#divisionSidebar[style*='block']) #midiPlayer, body:has(#divisionSidebar[style*='block']) #RightHandContent {left:90px;width:calc(min(100%, 1820px) - 90px);}
+}
+#midiPlayer {background:#222;}
+#midiPlayer .midiPlayImage {border-radius:3px;box-shadow:none;}
+#RightHandContent {padding: 12px 12px 24px;}
+#RightHandContent > .Printable {padding:0;border:0;border-radius:0;background:transparent;margin-bottom:10px;}
+#sheetMusicDiv {border-radius:0;}
+#musicalInput {padding:12px 8px 14px;border:0;border-radius:0;margin-bottom:10px;}
+.hi-hat-container::before,.toms-container::before,.snare-container::before,.kick-container::before,.stickings-container::before {border-radius:0 !important;background:transparent;}
+#addMeasureButton {border-radius:3px;box-shadow:none;}
+#bottomActionRow {display:flex;flex-wrap:wrap;justify-content:center;gap:5px;}
+.bottomAction {border-radius:2px;background:#484848;font-size:13px;height:36px;padding:0 10px;gap:6px;}
+#hamburgerMenu,.navModalCard,.noteContextMenu > ul.list {border-radius:3px;}
+@media print {#RightHandContent {padding:0;} #GrooveWriter,body {background:white;}}

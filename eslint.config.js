@@ -50,7 +50,6 @@ export default [
       'ios/**',
       // Vendored third-party libraries — not ours to lint.
       'js/abc2svg-1.js',
-      'js/pablo.js',
       'js/pablo.min.js',
       'js/jsmidgen.js',
       'js/share-button.min.js',
@@ -99,6 +98,10 @@ export default [
       'js/browserInfo.js',
       'js/grooveData.js',
       'js/permutations.js',
+      'js/hamburgerMenu.js',
+      'js/screenOrientation.js',
+      'js/sidebarNav.js',
+      'js/drumKit.js',
       'js/viewHtml.js',
       'js/gridState.js',
       'js/hostPlayhead.js',
@@ -109,6 +112,7 @@ export default [
       'js/groove_writer.js',
       'js/grooves.js',
       'js/groove_display.js',
+      'js/embedMetronomeOptions.js',
       'js/main.js',
     ],
     languageOptions: {
@@ -146,12 +150,15 @@ export default [
       // / legacyLoader.js), and fixtures use http:// URLs as inert test data.
       'sonarjs/code-eval': 'off',
       'sonarjs/no-clear-text-protocols': 'off',
+      // The golden helpers (expectGolden) and Playwright's expect.poll assert for real, but
+      // the rule cannot see through them.
+      'sonarjs/assertions-in-tests': 'off',
     },
   },
 
-  // Node build scripts (ES modules run by Node, e.g. the Capacitor web-dir builder).
+  // Node scripts (ES modules run by Node): build helpers and Claude Code hooks.
   {
-    files: ['scripts/**/*.mjs'],
+    files: ['scripts/**/*.mjs', '.claude/hooks/**/*.mjs'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'module',

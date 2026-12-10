@@ -22,12 +22,14 @@ function installAbcGlobal() {
 }
 
 // Builds the popup fixture used by fillInFullURLInFullURLPopup / show_.. /
-// close_.. / embedCodeCheckboxChanged, matching the ids in index.html:
-// #fullURLPopup, #embedCodeCheckbox, #fullURLPopupTextField.
+// close_.. / shortenerCheckboxChanged / embedCodeCheckboxChanged, matching the
+// ids in index.html (the "Share Your Groove" dialog): #fullURLPopup, #shortenerCheckbox,
+// #embedCodeCheckbox, #fullURLPopupTextField. The dialog is open while it has the .open class.
 function buildURLPopupDOM() {
   const div = document.createElement('div');
   div.innerHTML = `
-    <div id="fullURLPopup" style="display:none">
+    <div id="fullURLPopup" class="navModal">
+      <input type="checkbox" id="shortenerCheckbox">
       <input type="checkbox" id="embedCodeCheckbox">
       <input type="text" id="fullURLPopupTextField">
     </div>`;
@@ -111,7 +113,7 @@ describe('GrooveWriter url-export (js/groove_writer.js)', () => {
 
       gw.fillInFullURLInFullURLPopup();
 
-      expect(document.getElementById('fullURLPopup').style.display).toBe('block');
+      expect(document.getElementById('fullURLPopup').classList.contains('open')).toBe(true);
       expect(document.getElementById('fullURLPopupTextField').value).toContain('TimeSig=4/4');
       expect(document.getElementById('embedCodeCheckbox').checked).toBe(false);
     });
@@ -131,11 +133,11 @@ describe('GrooveWriter url-export (js/groove_writer.js)', () => {
       const gw = await newGrooveWriter();
       buildGridDOM(gw, 1);
       buildURLPopupDOM();
-      document.getElementById('fullURLPopup').style.display = 'block';
+      document.getElementById('fullURLPopup').classList.add('open');
 
       gw.close_FullURLPopup();
 
-      expect(document.getElementById('fullURLPopup').style.display).toBe('none');
+      expect(document.getElementById('fullURLPopup').classList.contains('open')).toBe(false);
     });
 
     it('close_FullURLPopup does not throw when the popup element is absent', async () => {
@@ -198,8 +200,70 @@ describe('GrooveWriter url-export (js/groove_writer.js)', () => {
     });
   });
 
-  describe('embedCodeCheckboxChanged', () => {
-    it('when checked, fills an <iframe> embed snippet synchronously (no network call)', async () => {
+  describe('shortenerCheckboxChanged / embedCodeCheckboxChanged', () => {
+    it('shortenerCheckboxChanged, when unchecked, fills the plain full URL synchronously (no network call)', async () => {
+      const instances = installFakeXHR();
+      const gw = await newGrooveWriter();
+      buildGridDOM(gw, 1);
+      buildURLPopupDOM();
+      document.getElementById('shortenerCheckbox').checked = false;
+
+      gw.shortenerCheckboxChanged();
+
+      expect(instances).toHaveLength(0);
+      expect(document.getElementById('fullURLPopupTextField').value).toContain('TimeSig=4/4');
+      expect(document.getElementById('fullURLPopup').classList.contains('open')).toBe(true);
+    });
+
+    it('shortenerCheckboxChanged, when checked, POSTs to the firebasedynamiclinks shortener with the full URL', async () => {
+      const instances = installFakeXHR();
+      const gw = await newGrooveWriter();
+      buildGridDOM(gw, 1);
+      buildURLPopupDOM();
+      document.getElementById('shortenerCheckbox').checked = true;
+
+      gw.shortenerCheckboxChanged();
+
+      expect(instances).toHaveLength(1);
+      expect(instances[0].method).toBe('POST');
+      expect(instances[0].url).toContain('firebasedynamiclinks.googleapis.com/v1/shortLinks');
+      const body = JSON.parse(instances[0].sentBody);
+      expect(body.dynamicLinkInfo.link).toContain('TimeSig=4/4');
+    });
+
+    it('shortenerCheckboxChanged fills the field and re-checks the box when the shortener XHR succeeds', async () => {
+      const instances = installFakeXHR();
+      const gw = await newGrooveWriter();
+      buildGridDOM(gw, 1);
+      buildURLPopupDOM();
+      document.getElementById('shortenerCheckbox').checked = true;
+
+      gw.shortenerCheckboxChanged();
+      Object.defineProperty(instances[0], 'status', { value: 200, configurable: true });
+      instances[0].responseText = JSON.stringify({ shortLink: 'https://gscribe.com/share/xyz' });
+      instances[0].onload();
+
+      expect(document.getElementById('fullURLPopupTextField').value).toBe(
+        'https://gscribe.com/share/xyz'
+      );
+      expect(document.getElementById('shortenerCheckbox').checked).toBe(true);
+    });
+
+    it('shortenerCheckboxChanged unchecks the box when the shortener XHR fails', async () => {
+      const instances = installFakeXHR();
+      const gw = await newGrooveWriter();
+      buildGridDOM(gw, 1);
+      buildURLPopupDOM();
+      document.getElementById('shortenerCheckbox').checked = true;
+
+      gw.shortenerCheckboxChanged();
+      Object.defineProperty(instances[0], 'status', { value: 500, configurable: true });
+      instances[0].onload();
+
+      expect(document.getElementById('shortenerCheckbox').checked).toBe(false);
+    });
+
+    it('embedCodeCheckboxChanged, when checked, fills an <iframe> embed snippet synchronously (no network call)', async () => {
       const instances = installFakeXHR();
       const gw = await newGrooveWriter();
       buildGridDOM(gw, 1);
@@ -436,7 +500,7 @@ describe('GrooveWriter url-export (js/groove_writer.js)', () => {
 
       gw.PNGSaveAs();
 
-      expect(alertSpy).toHaveBeenCalledWith("Sorry, this browser can't export PNG images");
+      expect(alertSpy).toHaveBeenCalledWith("Sorry, this browser can't export PNG images.");
       // Pablo(...) (the SVG-wrapping call) is never reached in this branch.
       expect(PabloFn).not.toHaveBeenCalled();
     });
