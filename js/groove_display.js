@@ -296,10 +296,10 @@ if (typeof GrooveDisplay === 'undefined') {
 
       // load the groove from the URL data if it was passed in.
       var GrooveData = myGrooveUtils.getGrooveDataFromUrlString(GrooveDefinition);
-      // the embed's metronome starts on (1/4 notes) unless the link says otherwise:
-      // &MetronomeFreq=8 / 16 picks the note value, &MetronomeFreq=0 starts it off
+      // The embed's metronome starts off unless the link explicitly enables it.
+      // &MetronomeFreq=4 / 8 / 16 selects the click subdivision.
       if (getQueryVariableFromString('MetronomeFreq', null, GrooveDefinition) === null)
-        GrooveData.metronomeFrequency = 4;
+        GrooveData.metronomeFrequency = 0;
       // console.log(GrooveData);
 
       var layoutFunction = function () {
