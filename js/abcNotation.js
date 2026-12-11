@@ -872,7 +872,8 @@ export function create_ABC_from_snare_HH_kick_arrays(
   timeSigTop,
   timeSigBottom,
   kick2_array,
-  cymbal_array
+  cymbal_array,
+  written_notes_per_measure = notes_per_measure
 ) {
   // convert sticking count symbol to the actual count
   // do this right before ABC output so it can't every get encoded into something that gets saved.
@@ -885,7 +886,7 @@ export function create_ABC_from_snare_HH_kick_arrays(
 
   var numberOfMeasuresPerLine = 2; // Default
 
-  if (notes_per_measure >= 28) {
+  if (written_notes_per_measure >= 28) {
     // Only put one measure per line for septuplets, 32nd notes and above because of width issues
     numberOfMeasuresPerLine = 1;
   }
@@ -1028,7 +1029,8 @@ export function createABCFromGrooveData(gu, myGrooveData, renderWidth) {
     renderWidth
   );
 
-  fullABC += gu.create_ABC_from_snare_HH_kick_arrays(
+  fullABC += create_ABC_from_snare_HH_kick_arrays(
+    gu,
     FullNoteStickingArray,
     FullNoteHHArray,
     FullNoteSnareArray,
@@ -1052,7 +1054,8 @@ export function createABCFromGrooveData(gu, myGrooveData, renderWidth) {
     myGrooveData.numBeats,
     myGrooveData.noteValue,
     FullNoteKick2Array,
-    FullNoteCymbalArray
+    FullNoteCymbalArray,
+    myGrooveData.notesPerMeasure
   );
 
   gu.note_mapping_array = create_note_mapping_array_for_highlighting(
