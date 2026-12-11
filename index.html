@@ -164,6 +164,11 @@
 				<div id="PermutationOptions"></div>
 			</div>
 
+            <div id="quickGrooveMetadata" class="nonPrintable edit-block" style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;align-items:center;">
+                <label style="display:flex;align-items:center;gap:6px;flex:1 1 180px;min-width:0;">Title<input type="text" id="tuneTitleQuick" style="flex:1;min-width:0;width:100%;box-sizing:border-box;padding:5px;" onchange="document.getElementById('tuneTitle').value=this.value;myGrooveWriter.refresh_ABC();" onkeydown="if(event.key==='Enter'){this.blur();event.preventDefault();}"></label>
+                <label style="display:flex;align-items:center;gap:6px;flex:1 1 180px;min-width:0;">Author<input type="text" id="tuneAuthorQuick" style="flex:1;min-width:0;width:100%;box-sizing:border-box;padding:5px;" onchange="document.getElementById('tuneAuthor').value=this.value;myGrooveWriter.refresh_ABC();" onkeydown="if(event.key==='Enter'){this.blur();event.preventDefault();}"></label>
+                <label style="display:flex;align-items:center;gap:6px;flex:1 1 180px;min-width:0;">Comment<input type="text" id="tuneCommentsQuick" style="flex:1;min-width:0;width:100%;box-sizing:border-box;padding:5px;" onchange="document.getElementById('tuneComments').value=this.value;myGrooveWriter.refresh_ABC();" onkeydown="if(event.key==='Enter'){this.blur();event.preventDefault();}"></label>
+            </div>
 			<div class="Printable">
 				<!-- rendering area -->
 				<div id="sheetMusicDiv" class="fullWidthEle">
