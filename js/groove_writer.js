@@ -2889,6 +2889,11 @@ function GrooveWriter() {
   // this will recreate the ABC code and will then use the ABC to rerender the sheet music
   // on the page.
   function updateSheetMusic() {
+    // Mirror committed metadata into the main editor shortcuts, including undo and URL loads.
+    ['tuneTitle', 'tuneAuthor', 'tuneComments'].forEach(function (id) {
+      var shortcut = document.getElementById(id + 'Quick');
+      if (shortcut) shortcut.value = document.getElementById(id).value;
+    });
     var renderWidth = 600;
     var svgTarget = document.getElementById('svgTarget');
     if (svgTarget) {
