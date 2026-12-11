@@ -4201,12 +4201,16 @@ function GrooveWriter() {
   // full URL encodes the whole groove and needs no redirect service to survive.
 
   // embed looks something like this:
-  // <iframe width="100%" height="240" src="https://hosting.com/path/GrooveDisplay.html?Div=16&Title=Example..." frameborder="0" ></iframe>
+  // <iframe width="100%" height="380" src="https://hosting.com/path/GrooveDisplay.html?Div=16&Title=Example..." frameborder="0" ></iframe>
   function fillInEmbedURLInFullURLPopup(fullURL, cssIdOfTextFieldToFill) {
     document.getElementById('embedCodeCheckbox').checked = true; // this will be true if isn't already
 
+    var measuresPerLine = class_notes_per_measure >= 28 ? 1 : 2;
+    var lines = Math.ceil(class_number_of_measures / measuresPerLine);
+    // Conservative heights based on the lesson embed sizes used in Google Sites.
+    var embedHeight = 380 + 200 * (lines - 1) + 100 * Math.floor((lines - 1) / 2);
     var embedText =
-      '<iframe width="100%" height="240" src="' + fullURL + '" frameborder="0" ></iframe>	';
+      '<iframe width="100%" height="' + embedHeight + '" src="' + fullURL + '" frameborder="0" ></iframe>	';
 
     var textField = document.getElementById(cssIdOfTextFieldToFill);
     textField.value = embedText;
